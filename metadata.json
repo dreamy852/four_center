@@ -1,0 +1,8 @@
+{
+  "name": "Parametric Isosceles Triangle & Four Centers Explorer",
+  "description": "Interactive explorer and quiz for parametric isosceles triangles and their four classic centers (Centroid, Incenter, Orthocenter, Circumcenter) powered by an exact BigInt rational and LCM-scaled integer polynomial engine.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

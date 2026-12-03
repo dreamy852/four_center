@@ -1,0 +1,972 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Parametric Isosceles Triangle & Four Centers Explorer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            touch-action: none;
+        }
+        /* Custom subtle scrollbars */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-50 text-slate-900 antialiased">
+
+    <!-- Top Header -->
+    <header class="bg-white border-b border-slate-200 px-4 py-3 sm:px-6 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-20 shadow-sm">
+        <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold shadow-sm">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 3L2 20h20L12 3z"/>
+                    <circle cx="12" cy="14" r="2.2" fill="currentColor"/>
+                </svg>
+            </div>
+            <div>
+                <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900">Parametric Isosceles Triangle &amp; Four Centers Explorer</h1>
+                <p class="text-xs text-slate-500 hidden sm:block">Exact <span class="font-mono text-indigo-600 font-medium">BigInt</span> Rational &amp; LCM-Scaled Integer Polynomial Engine</p>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+            <span id="euler-badge" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+                <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                Euler Line Verified: 3G = H + 2O
+            </span>
+            <button id="btn-toggle-quiz" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] text-white text-xs sm:text-sm font-semibold shadow-sm transition cursor-pointer">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+                <span id="btn-toggle-quiz-label">Quiz</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Explorer Content Grid -->
+    <main id="explorer-view" class="flex-1 max-w-[1600px] w-full mx-auto p-3 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
+
+        <!-- Left Sidebar: Integer Controls & LCM Engine -->
+        <aside class="lg:col-span-4 xl:col-span-3 flex flex-col gap-4">
+
+            <!-- Parameter Inputs Card -->
+            <section class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+                <div class="flex items-center justify-between mb-3">
+                    <h2 class="text-sm font-bold uppercase tracking-wider text-slate-700">Integer Parameters</h2>
+                    <button id="btn-randomize" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] text-white text-xs font-semibold shadow-sm transition cursor-pointer">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                        </svg>
+                        Randomize
+                    </button>
+                </div>
+
+                <!-- Presets -->
+                <div class="mb-4">
+                    <div class="text-[11px] font-medium text-slate-500 mb-1.5">Non-Degenerate Presets</div>
+                    <div class="grid grid-cols-3 gap-1.5">
+                        <button type="button" data-preset="p21" class="preset-btn px-2 py-1.5 rounded-lg border border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/60 text-xs font-mono font-medium text-slate-700 transition cursor-pointer">z = 2+i</button>
+                        <button type="button" data-preset="p31" class="preset-btn px-2 py-1.5 rounded-lg border border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/60 text-xs font-mono font-medium text-slate-700 transition cursor-pointer">z = 3+i</button>
+                        <button type="button" data-preset="p32" class="preset-btn px-2 py-1.5 rounded-lg border border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/60 text-xs font-mono font-medium text-slate-700 transition cursor-pointer">z = 3+2i</button>
+                    </div>
+                </div>
+
+                <!-- Base Midpoint M = (a, b) -->
+                <div class="space-y-3">
+                    <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80">
+                        <div class="text-xs font-semibold text-slate-700 mb-2 flex justify-between">
+                            <span>Base Midpoint <span class="font-mono text-indigo-600">M = (a, b)</span></span>
+                            <span class="text-[11px] text-slate-400">a, b ∈ ℤ</span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <div>
+                                <label for="inp-a" class="block text-[11px] font-mono font-semibold text-slate-600 mb-1">a</label>
+                                <input id="inp-a" type="number" step="1" value="1" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white font-mono text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            </div>
+                            <div>
+                                <label for="inp-b" class="block text-[11px] font-mono font-semibold text-slate-600 mb-1">b</label>
+                                <input id="inp-b" type="number" step="1" value="2" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white font-mono text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Gaussian Integer z = u + iv -->
+                    <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80">
+                        <div class="text-xs font-semibold text-slate-700 mb-2 flex justify-between">
+                            <span>Gaussian <span class="font-mono text-indigo-600">z = u + iv</span></span>
+                            <span class="text-[11px] text-slate-400">u,v ≠ 0, |u|≠|v|</span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <div>
+                                <label for="inp-u" class="block text-[11px] font-mono font-semibold text-slate-600 mb-1">u = Re(z)</label>
+                                <input id="inp-u" type="number" step="1" value="2" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white font-mono text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            </div>
+                            <div>
+                                <label for="inp-v" class="block text-[11px] font-mono font-semibold text-slate-600 mb-1">v = Im(z)</label>
+                                <input id="inp-v" type="number" step="1" value="1" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white font-mono text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            </div>
+                        </div>
+                        <div id="z2-readout" class="mt-2 text-[11px] font-mono text-slate-600 bg-white px-2 py-1 rounded border border-slate-200">
+                            Re(z²) = 3, Im(z²) = 4
+                        </div>
+                    </div>
+
+                    <!-- Linear Polynomials f(t) and g(t) -->
+                    <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80">
+                        <div class="text-xs font-semibold text-slate-700 mb-2 flex justify-between">
+                            <span>Linear <span class="font-mono text-indigo-600">f(t), g(t)</span></span>
+                            <span class="text-[11px] text-slate-400">f₁g₂ - f₂g₁ ≠ 0</span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2.5 mb-2">
+                            <div>
+                                <label for="inp-f1" class="block text-[11px] font-mono font-semibold text-slate-600 mb-1">f₁ (t coeff)</label>
+                                <input id="inp-f1" type="number" step="1" value="1" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white font-mono text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            </div>
+                            <div>
+                                <label for="inp-f2" class="block text-[11px] font-mono font-semibold text-slate-600 mb-1">f₂ (const)</label>
+                                <input id="inp-f2" type="number" step="1" value="1" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white font-mono text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <div>
+                                <label for="inp-g1" class="block text-[11px] font-mono font-semibold text-slate-600 mb-1">g₁ (t coeff)</label>
+                                <input id="inp-g1" type="number" step="1" value="2" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white font-mono text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            </div>
+                            <div>
+                                <label for="inp-g2" class="block text-[11px] font-mono font-semibold text-slate-600 mb-1">g₂ (const)</label>
+                                <input id="inp-g2" type="number" step="1" value="-1" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white font-mono text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            </div>
+                        </div>
+                        <div id="fg-readout" class="mt-2 text-[11px] font-mono text-slate-600 bg-white px-2 py-1 rounded border border-slate-200">
+                            f(t) = t + 1, g(t) = 2t - 1
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Guardrail Notice Toast (when user enters degenerate combo) -->
+                <div id="guardrail-notice" class="hidden mt-3 p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs">
+                </div>
+            </section>
+
+            <!-- LCM Scaling Engine Card -->
+            <section class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+                <div class="flex items-center justify-between mb-2">
+                    <h2 class="text-sm font-bold uppercase tracking-wider text-slate-700">LCM Denominator Engine</h2>
+                    <span id="lcm-pill" class="px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-800 font-mono text-xs font-bold">L = 24</span>
+                </div>
+                <p class="text-xs text-slate-500 mb-3 leading-relaxed">
+                    Multiplies all displacements from <span class="font-mono text-slate-700">M=(a,b)</span> by <span class="font-mono font-semibold text-indigo-600">L = lcm(d_G, d_I, d_H, d_O)</span> so every vertex and center is an integer-coefficient polynomial in <span class="font-mono">t</span>.
+                </p>
+
+                <!-- Denominator Breakdown -->
+                <div id="denom-grid" class="grid grid-cols-2 gap-2 mb-3 text-xs font-mono">
+                    <!-- Populated dynamically -->
+                </div>
+
+                <!-- Mode Toggle -->
+                <div class="bg-slate-100 p-1 rounded-xl grid grid-cols-2 gap-1">
+                    <button id="mode-scaled" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-indigo-700 shadow-sm transition cursor-pointer">
+                        LCM-Scaled (×L)
+                    </button>
+                    <button id="mode-unscaled" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 transition cursor-pointer">
+                        Unscaled (×1)
+                    </button>
+                </div>
+            </section>
+        </aside>
+
+        <!-- Right Main Workspace: Symbolic Polynomials + Interactive Canvas -->
+        <div class="lg:col-span-8 xl:col-span-9 flex flex-col gap-4">
+
+            <!-- Symbolic Polynomials Grid -->
+            <div class="grid grid-cols-1 xl:grid-cols-2 gap-4">
+                <!-- Vertices A(t), B(t), C(t) -->
+                <section class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+                    <div class="flex items-center justify-between mb-3">
+                        <h2 class="text-sm font-bold uppercase tracking-wider text-slate-700">Triangle Vertices <span id="vertex-scale-tag" class="ml-1 text-xs font-mono font-semibold text-indigo-600">(×L Scaled)</span></h2>
+                        <span class="text-[11px] font-mono text-slate-400">Isosceles: AC = BC</span>
+                    </div>
+                    <div id="vertices-output" class="space-y-2 font-mono text-xs sm:text-[13px]">
+                        <!-- Populated dynamically -->
+                    </div>
+                </section>
+
+                <!-- Four Triangle Centers G(t), I(t), H(t), O(t) -->
+                <section class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+                    <div class="flex items-center justify-between mb-3">
+                        <h2 class="text-sm font-bold uppercase tracking-wider text-slate-700">Four Triangle Centers <span id="center-scale-tag" class="ml-1 text-xs font-mono font-semibold text-emerald-600">(Pure Integer Polynomials)</span></h2>
+                        <span class="text-[11px] font-mono text-slate-400">Collinear on Euler Line</span>
+                    </div>
+                    <div id="centers-output" class="space-y-2 font-mono text-xs sm:text-[13px]">
+                        <!-- Populated dynamically -->
+                    </div>
+                </section>
+            </div>
+
+            <!-- Interactive Geometric Visualizer & Live Readout -->
+            <section class="bg-white rounded-2xl border border-slate-200 shadow-sm flex flex-col overflow-hidden">
+                <!-- Canvas Toolbar -->
+                <div class="px-4 py-3 border-b border-slate-200 bg-slate-50/70 flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex flex-wrap items-center gap-3 flex-1 min-w-[260px]">
+                        <button id="btn-play" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold shadow-sm transition cursor-pointer">
+                            <span id="play-icon">▶</span>
+                            <span id="play-label">Animate t</span>
+                        </button>
+
+                        <div class="flex items-center gap-2 flex-1 max-w-md">
+                            <label for="slider-t" class="text-xs font-mono font-bold text-slate-700">t =</label>
+                            <input id="slider-t" type="range" min="-5" max="5" step="0.02" value="0.5" class="flex-1 accent-indigo-600 cursor-pointer">
+                            <input id="num-t" type="number" step="0.1" value="0.5" class="w-20 px-2 py-1 rounded-lg border border-slate-300 bg-white font-mono text-xs text-right focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-2">
+                        <label class="inline-flex items-center gap-1.5 text-xs text-slate-600 cursor-pointer select-none">
+                            <input id="chk-circles" type="checkbox" checked class="rounded text-indigo-600 focus:ring-indigo-500">
+                            <span>Circum/Incircle</span>
+                        </label>
+                        <button id="btn-reset-view" type="button" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-medium text-slate-700 transition cursor-pointer">
+                            Auto-Fit View
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Interactive Canvas Container -->
+                <div id="canvas-container" class="relative w-full h-[420px] sm:h-[480px] bg-slate-950 overflow-hidden select-none">
+                    <canvas id="geo-canvas"></canvas>
+
+                    <!-- Floating Legend Overlay -->
+                    <div class="absolute top-3 left-3 bg-slate-900/85 backdrop-blur-md border border-slate-700/80 rounded-xl p-2.5 text-[11px] text-slate-200 space-y-1 pointer-events-none shadow-lg">
+                        <div class="font-semibold text-slate-300 mb-1">Geometry Legend</div>
+                        <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-sky-400"></span> Vertices A, B, C &amp; Midpoint M</div>
+                        <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span> G (Centroid)</div>
+                        <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span> I (Incenter)</div>
+                        <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-rose-400"></span> H (Orthocenter)</div>
+                        <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-purple-400"></span> O (Circumcenter)</div>
+                    </div>
+
+                    <!-- Pan/Zoom Hint -->
+                    <div class="absolute bottom-3 right-3 bg-slate-900/80 backdrop-blur-sm border border-slate-700/70 rounded-lg px-2.5 py-1 text-[11px] text-slate-400 pointer-events-none">
+                        Drag to pan · Scroll to zoom
+                    </div>
+                </div>
+
+                <!-- Live Numerical Coordinates Table at Current t -->
+                <div class="p-3 sm:p-4 bg-slate-50 border-t border-slate-200">
+                    <div class="text-xs font-bold uppercase tracking-wider text-slate-600 mb-2">Live Coordinates at <span id="live-t-label" class="font-mono text-indigo-600">t = 0.5</span></div>
+                    <div id="live-coords-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs font-mono">
+                        <!-- Populated dynamically -->
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Quiz Mode Workspace -->
+    <main id="quiz-view" class="hidden flex-1 max-w-5xl w-full mx-auto p-3 sm:p-6 flex-col gap-5">
+
+        <!-- Quiz Top Bar: Scoreboard & Reset -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <span class="px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-bold uppercase tracking-wider">
+                    Center Identification Quiz
+                </span>
+                <span class="text-xs text-slate-500 hidden sm:inline">LCM-Scaled Integer Polynomials in <span class="font-mono font-semibold text-slate-700">t</span></span>
+            </div>
+
+            <div class="flex items-center gap-2.5">
+                <div class="inline-flex items-center gap-3 px-3.5 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm font-semibold">
+                    <span class="flex items-center gap-1.5 text-emerald-700">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                        Correct: <span id="quiz-score-correct" class="font-mono text-base font-bold">0</span>
+                    </span>
+                    <span class="text-slate-300">|</span>
+                    <span class="flex items-center gap-1.5 text-rose-700">
+                        <span class="w-2 h-2 rounded-full bg-rose-500"></span>
+                        Incorrect: <span id="quiz-score-incorrect" class="font-mono text-base font-bold">0</span>
+                    </span>
+                </div>
+                <button id="btn-quiz-reset" type="button" class="px-3 py-1.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 active:scale-[0.98] text-xs font-semibold text-slate-700 transition cursor-pointer">
+                    Reset
+                </button>
+            </div>
+        </div>
+
+        <!-- Encouragement / Milestone Banner -->
+        <div id="quiz-encouragement-banner" class="hidden rounded-2xl p-4 border shadow-sm transition-all">
+            <div class="flex items-start gap-3">
+                <div id="quiz-encouragement-icon" class="w-9 h-9 rounded-xl flex items-center justify-center text-lg shrink-0 font-bold"></div>
+                <div class="flex-1">
+                    <div id="quiz-encouragement-title" class="text-sm font-bold"></div>
+                    <p id="quiz-encouragement-text" class="text-xs sm:text-sm mt-0.5 leading-relaxed"></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Question Card -->
+        <section class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-5">
+            <div>
+                <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Question <span id="quiz-q-num" class="font-mono text-indigo-600">#1</span></div>
+                <h2 id="quiz-prompt" class="text-base sm:text-lg font-semibold text-slate-900 leading-relaxed">
+                    <!-- Populated dynamically -->
+                </h2>
+                <div id="quiz-vertices-box" class="mt-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200/90 font-mono text-xs sm:text-sm text-slate-800 space-y-1.5 overflow-x-auto">
+                    <!-- P, Q, R coordinates -->
+                </div>
+            </div>
+
+            <!-- 4 Multiple Choice Options -->
+            <div>
+                <div class="text-xs font-semibold text-slate-500 mb-2.5">Select the exact coordinates in terms of <span class="font-mono">t</span>:</div>
+                <div id="quiz-options-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <!-- 4 Option Cards populated dynamically -->
+                </div>
+            </div>
+
+            <!-- Action Footer -->
+            <div class="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                <div id="quiz-status-hint" class="text-xs text-slate-500">
+                    Click an option above, then press <span class="font-semibold text-slate-700">Confirm</span>.
+                </div>
+                <div class="flex items-center gap-2.5 ml-auto">
+                    <button id="btn-quiz-confirm" type="button" disabled class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed text-white text-xs sm:text-sm font-semibold shadow-sm transition cursor-pointer">
+                        Confirm
+                    </button>
+                    <button id="btn-quiz-next" type="button" class="hidden px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold shadow-sm transition cursor-pointer">
+                        Next Question →
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Post-Confirm Visual Verification Card -->
+        <section id="quiz-diagram-card" class="hidden bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
+            <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-700">Geometric Verification (<span class="font-mono text-indigo-600">ΔPQR</span> at <span class="font-mono">t = 0.5</span>)</span>
+                <span class="text-[11px] font-mono text-slate-500">All 4 centers lie on the Euler symmetry line</span>
+            </div>
+            <div id="quiz-canvas-container" class="relative w-full h-[320px] sm:h-[360px] bg-slate-950">
+                <canvas id="quiz-canvas"></canvas>
+            </div>
+        </section>
+    </main>
+
+    <!-- Single Self-Contained Application Script -->
+    <script>
+        (function () {
+            'use strict';
+// ... existing code ... -->
+                // 3. Orthocenter H: c_H = (u^2 - v^2)^2 / (2uv)
+                const cH = new Frac(reZ2 * reZ2, imZ2);
+
+                // 4. Circumcenter O:
+                // Since M = (a, b) is midpoint of AB with |MB| = |u^2 - v^2| * L_fg and |MC| = |2uv| * L_fg,
+                // perpendicular bisector of AC intersects MC at O = M + ((4u^2v^2 - (u^2 - v^2)^2) / (4uv)) * (-g(t), f(t)).
+                // Note: 4u^2v^2 - (u^2 - v^2)^2 == imZ2^2 - reZ2^2.
+                const cO = new Frac(imZ2 * imZ2 - reZ2 * reZ2, 2n * imZ2);
+
+                // Extract reduced positive denominators and compute L = lcm(dG, dI, dH, dO)
+                const dG = cG.d;
+// ... existing code ... -->
+            function autoFitView() {
+                const pts = evalSystemAtT(state.t);
+                const all = [pts.A, pts.B, pts.C, pts.G, pts.I, pts.H, pts.O];
+                let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+                all.forEach(p => {
+                    if (p.x < minX) minX = p.x;
+                    if (p.x > maxX) maxX = p.x;
+                    if (p.y < minY) minY = p.y;
+                    if (p.y > maxY) maxY = p.y;
+                });
+
+                // Include circumcircle bounding box when circumcircle overlay is enabled
+                if (state.showCircles) {
+                    const rCircum = Math.hypot(pts.A.x - pts.O.x, pts.A.y - pts.O.y);
+                    if (Number.isFinite(rCircum) && rCircum > 0) {
+                        minX = Math.min(minX, pts.O.x - rCircum);
+                        maxX = Math.max(maxX, pts.O.x + rCircum);
+                        minY = Math.min(minY, pts.O.y - rCircum);
+                        maxY = Math.max(maxY, pts.O.y + rCircum);
+                    }
+                }
+
+                const rect = canvasContainer.getBoundingClientRect();
+                const w = Math.max(rect.width, 320);
+                const h = Math.max(rect.height, 400);
+
+                const spanX = Math.max(maxX - minX, 1);
+                const spanY = Math.max(maxY - minY, 1);
+
+                state.view.cx = (minX + maxX) / 2;
+                state.view.cy = (minY + maxY) / 2;
+                state.view.scale = Math.min((w * 0.72) / spanX, (h * 0.72) / spanY);
+            }
+
+            function worldToScreen(wx, wy, w, h) {
+// ... existing code ... -->
+                // Optional Circumcircle & Incircle
+                if (state.showCircles) {
+                    // Circumcircle centered at O passing through A, B, and C.
+                    // Compute exact circumradius from all three vertices averaged for numerical precision
+                    const rA = Math.hypot(pts.A.x - pts.O.x, pts.A.y - pts.O.y);
+                    const rB = Math.hypot(pts.B.x - pts.O.x, pts.B.y - pts.O.y);
+                    const rC = Math.hypot(pts.C.x - pts.O.x, pts.C.y - pts.O.y);
+                    const rCircumWorld = (rA + rB + rC) / 3;
+                    const rCircumPx = rCircumWorld * scale;
+                    if (rCircumPx > 1 && rCircumPx < 50000) {
+                        ctx.save();
+                        ctx.strokeStyle = 'rgba(192, 132, 252, 0.55)';
+                        ctx.setLineDash([5, 5]);
+                        ctx.lineWidth = 1.6;
+                        ctx.beginPath();
+                        ctx.arc(sO.x, sO.y, rCircumPx, 0, Math.PI * 2);
+                        ctx.stroke();
+                        ctx.restore();
+                    }
+
+                    // Incircle centered at I with radius = distance(I, M) since M is foot of altitude on AB
+                    const rInWorld = Math.hypot(pts.I.x - pts.M.x, pts.I.y - pts.M.y);
+                    const rInPx = rInWorld * scale;
+                    if (rInPx > 1 && rInPx < 50000) {
+                        ctx.save();
+                        ctx.strokeStyle = 'rgba(251, 191, 36, 0.55)';
+                        ctx.setLineDash([4, 4]);
+                        ctx.lineWidth = 1.6;
+                        ctx.beginPath();
+                        ctx.arc(sI.x, sI.y, rInPx, 0, Math.PI * 2);
+                        ctx.stroke();
+                        ctx.restore();
+                    }
+                }
+
+                // Euler / Symmetry Axis Line through M, C, G, I, H, O
+// ... existing code ... -->
+            chkCircles.addEventListener('change', () => {
+                state.showCircles = chkCircles.checked;
+                if (state.view.autoFit) autoFitView();
+                drawScene();
+            });
+
+            btnResetView.addEventListener('click', () => {
+                state.view.autoFit = true;
+                autoFitView();
+                drawScene();
+            });
+
+            // =========================================================================
+            // 7. QUIZ MODE ENGINE (LCM-SCALED INTEGER POLYNOMIAL QUESTIONS)
+            // =========================================================================
+
+            const explorerView = document.getElementById('explorer-view');
+            const quizView = document.getElementById('quiz-view');
+            const btnToggleQuiz = document.getElementById('btn-toggle-quiz');
+            const btnToggleQuizLabel = document.getElementById('btn-toggle-quiz-label');
+
+            const quizScoreCorrectEl = document.getElementById('quiz-score-correct');
+            const quizScoreIncorrectEl = document.getElementById('quiz-score-incorrect');
+            const btnQuizReset = document.getElementById('btn-quiz-reset');
+            const quizEncouragementBanner = document.getElementById('quiz-encouragement-banner');
+            const quizEncouragementIcon = document.getElementById('quiz-encouragement-icon');
+            const quizEncouragementTitle = document.getElementById('quiz-encouragement-title');
+            const quizEncouragementText = document.getElementById('quiz-encouragement-text');
+
+            const quizQNum = document.getElementById('quiz-q-num');
+            const quizPrompt = document.getElementById('quiz-prompt');
+            const quizVerticesBox = document.getElementById('quiz-vertices-box');
+            const quizOptionsGrid = document.getElementById('quiz-options-grid');
+            const quizStatusHint = document.getElementById('quiz-status-hint');
+            const btnQuizConfirm = document.getElementById('btn-quiz-confirm');
+            const btnQuizNext = document.getElementById('btn-quiz-next');
+
+            const quizDiagramCard = document.getElementById('quiz-diagram-card');
+            const quizCanvasContainer = document.getElementById('quiz-canvas-container');
+            const quizCanvas = document.getElementById('quiz-canvas');
+            const quizCtx = quizCanvas.getContext('2d');
+
+            const quizState = {
+                active: false,
+                correct: 0,
+                incorrect: 0,
+                questionNum: 0,
+                selectedIdx: null,
+                confirmed: false,
+                currentQuestion: null
+            };
+
+            const supportiveMessages = [
+                'Keep going! Remember: the Centroid G is always the simple average (P + Q + R) / 3 of the three vertices.',
+                'Good effort! Tip: on an isosceles triangle with PQ = PR, all four centers lie along the symmetry line through R and the midpoint M of PQ.',
+                'Don’t worry—every try sharpens your intuition! Check the midpoint M = (P + Q)/2 first, then see how far along MR each center sits.',
+                'Stay encouraged! Notice that the Orthocenter H and Circumcenter O always satisfy the Euler line relation 3G = H + 2O.'
+            ];
+
+            const milestoneMessages = [
+                'Outstanding! You have mastered 5 parametric triangle center challenges!',
+                '10 correct! Your command of polynomial triangle centers and the Euler line is remarkable!',
+                '15 correct! You are flying through these exact symbolic geometry problems!',
+                '20 correct! True geometric mastery—keep that streak alive!'
+            ];
+
+            function generateRandomNonDegenerateParams() {
+                const a = randInt(-4, 4);
+                const b = randInt(-4, 4);
+
+                let u = 0n;
+                while (u === 0n) u = randInt(-4, 4);
+
+                let v = 0n;
+                while (v === 0n || bigAbs(v) === bigAbs(u)) {
+                    v = randInt(-4, 4);
+                }
+
+                let f1 = 0n, f2 = 0n, g1 = 0n, g2 = 0n;
+                while (
+                    (f1 === 0n && f2 === 0n) ||
+                    (g1 === 0n && g2 === 0n) ||
+                    (f1 * g2 - f2 * g1 === 0n)
+                ) {
+                    f1 = randInt(-3, 3);
+                    f2 = randInt(-3, 3);
+                    g1 = randInt(-3, 3);
+                    g2 = randInt(-3, 3);
+                }
+
+                return { a, b, u, v, f1, f2, g1, g2 };
+            }
+
+            function computeLCMSystemFromParams(params) {
+                const { a, b, u, v, f1, f2, g1, g2 } = params;
+                const reZ2 = u * u - v * v;
+                const imZ2 = 2n * u * v;
+
+                const cG = new Frac(imZ2, 3n);
+                const signUV = (u * v > 0n) ? 1n : -1n;
+                const absU = bigAbs(u);
+                const absV = bigAbs(v);
+                const minUV = absU < absV ? absU : absV;
+                const maxUV = absU > absV ? absU : absV;
+                const cI = new Frac(signUV * bigAbs(reZ2) * minUV, maxUV);
+                const cH = new Frac(reZ2 * reZ2, imZ2);
+                const cO = new Frac(imZ2 * imZ2 - reZ2 * reZ2, 2n * imZ2);
+
+                const L = bigLcm(bigLcm(cG.d, cI.d), bigLcm(cH.d, cO.d));
+
+                function makePointAlongMB(multFrac) {
+                    const k = multFrac.mulInt(L);
+                    const xPoly = new LinearPoly(k.mulInt(f1), new Frac(k.n * f2 + a * k.d, k.d));
+                    const yPoly = new LinearPoly(k.mulInt(g1), new Frac(k.n * g2 + b * k.d, k.d));
+                    return { x: xPoly, y: yPoly };
+                }
+
+                function makePointAlongV(multFrac) {
+                    const k = multFrac.mulInt(L);
+                    const xPoly = new LinearPoly(k.mulInt(-g1), new Frac(k.n * (-g2) + a * k.d, k.d));
+                    const yPoly = new LinearPoly(k.mulInt(f1), new Frac(k.n * f2 + b * k.d, k.d));
+                    return { x: xPoly, y: yPoly };
+                }
+
+                return {
+                    params,
+                    L,
+                    P: makePointAlongMB(new Frac(-reZ2, 1n)),
+                    Q: makePointAlongMB(new Frac(reZ2, 1n)),
+                    R: makePointAlongV(new Frac(imZ2, 1n)),
+                    M: { x: new LinearPoly(new Frac(0n), new Frac(a)), y: new LinearPoly(new Frac(0n), new Frac(b)) },
+                    G: makePointAlongV(cG),
+                    I: makePointAlongV(cI),
+                    H: makePointAlongV(cH),
+                    O: makePointAlongV(cO)
+                };
+            }
+
+            function hideEncouragement() {
+                quizEncouragementBanner.classList.add('hidden');
+            }
+
+            function showMilestoneEncouragement(count) {
+                const idx = Math.min(Math.floor(count / 5) - 1, milestoneMessages.length - 1);
+                quizEncouragementBanner.className = 'rounded-2xl p-4 border border-amber-300 bg-gradient-to-r from-amber-50 via-yellow-50 to-emerald-50 text-amber-950 shadow-sm transition-all';
+                quizEncouragementIcon.className = 'w-9 h-9 rounded-xl bg-amber-400 text-amber-950 flex items-center justify-center text-lg shrink-0 font-bold shadow-sm';
+                quizEncouragementIcon.textContent = '★';
+                quizEncouragementTitle.textContent = `Milestone Reached: ${count} Correct Answers!`;
+                quizEncouragementText.textContent = milestoneMessages[idx];
+            }
+
+            function showSupportiveEncouragement() {
+                const msg = supportiveMessages[(quizState.incorrect - 1) % supportiveMessages.length];
+                quizEncouragementBanner.className = 'rounded-2xl p-4 border border-indigo-200 bg-indigo-50/80 text-indigo-950 shadow-sm transition-all';
+                quizEncouragementIcon.className = 'w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center text-base shrink-0 font-bold';
+                quizEncouragementIcon.textContent = '💡';
+                quizEncouragementTitle.textContent = 'Keep Going — You’ve Got This!';
+                quizEncouragementText.textContent = msg;
+            }
+
+            function generateQuizQuestion() {
+                quizState.questionNum += 1;
+                quizState.selectedIdx = null;
+                quizState.confirmed = false;
+
+                const params = generateRandomNonDegenerateParams();
+                const sys = computeLCMSystemFromParams(params);
+
+                const centerPool = [
+                    { key: 'G', name: 'Centroid', pt: sys.G },
+                    { key: 'I', name: 'Incenter', pt: sys.I },
+                    { key: 'H', name: 'Orthocenter', pt: sys.H },
+                    { key: 'O', name: 'Circumcenter', pt: sys.O }
+                ];
+
+                // Pick target center randomly
+                const target = centerPool[Math.floor(Math.random() * centerPool.length)];
+
+                // Shuffle options using Fisher-Yates
+                const options = centerPool.map(item => ({
+                    key: item.key,
+                    name: item.name,
+                    text: `(${item.pt.x.format()}, ${item.pt.y.format()})`
+                }));
+                for (let i = options.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [options[i], options[j]] = [options[j], options[i]];
+                }
+
+                const correctIdx = options.findIndex(o => o.key === target.key);
+
+                quizState.currentQuestion = {
+                    sys,
+                    targetKey: target.key,
+                    targetName: target.name,
+                    options,
+                    correctIdx
+                };
+
+                renderQuizQuestion();
+            }
+
+            function renderQuizQuestion() {
+                const q = quizState.currentQuestion;
+                const { P, Q, R } = q.sys;
+
+                quizQNum.textContent = `#${quizState.questionNum}`;
+                quizScoreCorrectEl.textContent = String(quizState.correct);
+                quizScoreIncorrectEl.textContent = String(quizState.incorrect);
+
+                quizPrompt.innerHTML = `Find the <span class="px-2 py-0.5 rounded-lg bg-indigo-100 text-indigo-800 font-bold">${q.targetName}</span> of <span class="font-mono font-semibold">ΔPQR</span>, where <span class="font-mono">t ∈ ℝ</span>:`;
+
+                quizVerticesBox.innerHTML = `
+                    <div><span class="font-bold text-sky-700">P</span> = (${P.x.format()},&nbsp; ${P.y.format()})</div>
+                    <div><span class="font-bold text-sky-700">Q</span> = (${Q.x.format()},&nbsp; ${Q.y.format()})</div>
+                    <div><span class="font-bold text-indigo-700">R</span> = (${R.x.format()},&nbsp; ${R.y.format()})</div>
+                `;
+
+                const letters = ['A', 'B', 'C', 'D'];
+                quizOptionsGrid.innerHTML = q.options.map((opt, idx) => {
+                    let cardStyle = 'border-slate-200 bg-white hover:border-indigo-400 hover:bg-indigo-50/40';
+                    let badgeStyle = 'bg-slate-100 text-slate-700';
+                    let statusTag = '';
+
+                    if (!quizState.confirmed) {
+                        if (quizState.selectedIdx === idx) {
+                            cardStyle = 'border-indigo-600 bg-indigo-50/70 ring-2 ring-indigo-500/30';
+                            badgeStyle = 'bg-indigo-600 text-white';
+                        }
+                    } else {
+                        if (idx === q.correctIdx) {
+                            cardStyle = 'border-emerald-500 bg-emerald-50/80 ring-2 ring-emerald-500/25';
+                            badgeStyle = 'bg-emerald-600 text-white';
+                            statusTag = `<span class="text-xs font-bold text-emerald-700">✓ ${opt.name} (${opt.key})</span>`;
+                        } else if (idx === quizState.selectedIdx) {
+                            cardStyle = 'border-rose-500 bg-rose-50/80 ring-2 ring-rose-500/25';
+                            badgeStyle = 'bg-rose-600 text-white';
+                            statusTag = `<span class="text-xs font-bold text-rose-700">✕ ${opt.name} (${opt.key})</span>`;
+                        } else {
+                            cardStyle = 'border-slate-200 bg-slate-50/70 opacity-85';
+                            statusTag = `<span class="text-xs font-medium text-slate-500">${opt.name} (${opt.key})</span>`;
+                        }
+                    }
+
+                    return `
+                        <button type="button" data-opt-idx="${idx}" ${quizState.confirmed ? 'disabled' : ''} class="quiz-opt-btn text-left p-3.5 rounded-xl border transition flex flex-col gap-2 cursor-pointer disabled:cursor-default ${cardStyle}">
+                            <div class="flex items-center justify-between w-full">
+                                <span class="w-6 h-6 rounded-lg text-xs font-bold flex items-center justify-center ${badgeStyle}">${letters[idx]}</span>
+                                ${statusTag}
+                            </div>
+                            <div class="font-mono text-xs sm:text-sm font-medium text-slate-900 break-all">${opt.text}</div>
+                        </button>
+                    `;
+                }).join('');
+
+                document.querySelectorAll('.quiz-opt-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        if (quizState.confirmed) return;
+                        quizState.selectedIdx = Number(btn.dataset.optIdx);
+                        renderQuizQuestion();
+                    });
+                });
+
+                if (!quizState.confirmed) {
+                    btnQuizConfirm.classList.remove('hidden');
+                    btnQuizConfirm.disabled = (quizState.selectedIdx === null);
+                    btnQuizNext.classList.add('hidden');
+                    quizDiagramCard.classList.add('hidden');
+                    quizStatusHint.innerHTML = quizState.selectedIdx === null
+                        ? 'Click an option above, then press <span class="font-semibold text-slate-700">Confirm</span>.'
+                        : 'Option selected. Press <span class="font-semibold text-indigo-700">Confirm</span> to submit your answer.';
+                } else {
+                    btnQuizConfirm.classList.add('hidden');
+                    btnQuizNext.classList.remove('hidden');
+                    quizDiagramCard.classList.remove('hidden');
+                    const isRight = quizState.selectedIdx === q.correctIdx;
+                    quizStatusHint.innerHTML = isRight
+                        ? `<span class="font-semibold text-emerald-700">Correct!</span> That is the ${q.targetName} of ΔPQR.`
+                        : `<span class="font-semibold text-rose-700">Incorrect.</span> The ${q.targetName} is highlighted in green above.`;
+                    requestAnimationFrame(drawQuizScene);
+                }
+            }
+
+            function drawQuizScene() {
+                if (!quizState.currentQuestion || !quizState.confirmed) return;
+                const sys = quizState.currentQuestion.sys;
+                const t = 0.5;
+                const evalPt = (pt) => ({ x: pt.x.evalNum(t), y: pt.y.evalNum(t) });
+                const pts = {
+                    P: evalPt(sys.P),
+                    Q: evalPt(sys.Q),
+                    R: evalPt(sys.R),
+                    M: evalPt(sys.M),
+                    G: evalPt(sys.G),
+                    I: evalPt(sys.I),
+                    H: evalPt(sys.H),
+                    O: evalPt(sys.O)
+                };
+
+                const dpr = window.devicePixelRatio || 1;
+                const rect = quizCanvasContainer.getBoundingClientRect();
+                const w = Math.max(rect.width, 300);
+                const h = Math.max(rect.height, 300);
+
+                if (quizCanvas.width !== Math.round(w * dpr) || quizCanvas.height !== Math.round(h * dpr)) {
+                    quizCanvas.width = Math.round(w * dpr);
+                    quizCanvas.height = Math.round(h * dpr);
+                }
+
+                const rCircum = (
+                    Math.hypot(pts.P.x - pts.O.x, pts.P.y - pts.O.y) +
+                    Math.hypot(pts.Q.x - pts.O.x, pts.Q.y - pts.O.y) +
+                    Math.hypot(pts.R.x - pts.O.x, pts.R.y - pts.O.y)
+                ) / 3;
+
+                const all = [pts.P, pts.Q, pts.R, pts.G, pts.I, pts.H, pts.O];
+                let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+                all.forEach(p => {
+                    if (p.x < minX) minX = p.x;
+                    if (p.x > maxX) maxX = p.x;
+                    if (p.y < minY) minY = p.y;
+                    if (p.y > maxY) maxY = p.y;
+                });
+                minX = Math.min(minX, pts.O.x - rCircum);
+                maxX = Math.max(maxX, pts.O.x + rCircum);
+                minY = Math.min(minY, pts.O.y - rCircum);
+                maxY = Math.max(maxY, pts.O.y + rCircum);
+
+                const cx = (minX + maxX) / 2;
+                const cy = (minY + maxY) / 2;
+                const scale = Math.min((w * 0.72) / Math.max(maxX - minX, 1), (h * 0.72) / Math.max(maxY - minY, 1));
+                const toScr = (p) => ({
+                    x: w / 2 + (p.x - cx) * scale,
+                    y: h / 2 - (p.y - cy) * scale
+                });
+
+                quizCtx.save();
+                quizCtx.scale(dpr, dpr);
+                quizCtx.fillStyle = '#090d16';
+                quizCtx.fillRect(0, 0, w, h);
+
+                const sP = toScr(pts.P);
+                const sQ = toScr(pts.Q);
+                const sR = toScr(pts.R);
+                const sM = toScr(pts.M);
+                const sG = toScr(pts.G);
+                const sI = toScr(pts.I);
+                const sH = toScr(pts.H);
+                const sO = toScr(pts.O);
+
+                // Circumcircle
+                quizCtx.save();
+                quizCtx.strokeStyle = 'rgba(192, 132, 252, 0.5)';
+                quizCtx.setLineDash([5, 5]);
+                quizCtx.lineWidth = 1.5;
+                quizCtx.beginPath();
+                quizCtx.arc(sO.x, sO.y, rCircum * scale, 0, Math.PI * 2);
+                quizCtx.stroke();
+                quizCtx.restore();
+
+                // Incircle
+                const rIn = Math.hypot(pts.I.x - pts.M.x, pts.I.y - pts.M.y);
+                quizCtx.save();
+                quizCtx.strokeStyle = 'rgba(251, 191, 36, 0.5)';
+                quizCtx.setLineDash([4, 4]);
+                quizCtx.lineWidth = 1.5;
+                quizCtx.beginPath();
+                quizCtx.arc(sI.x, sI.y, rIn * scale, 0, Math.PI * 2);
+                quizCtx.stroke();
+                quizCtx.restore();
+
+                // Triangle PQR
+                quizCtx.fillStyle = 'rgba(56, 189, 248, 0.14)';
+                quizCtx.strokeStyle = '#38bdf8';
+                quizCtx.lineWidth = 2.2;
+                quizCtx.beginPath();
+                quizCtx.moveTo(sP.x, sP.y);
+                quizCtx.lineTo(sQ.x, sQ.y);
+                quizCtx.lineTo(sR.x, sR.y);
+                quizCtx.closePath();
+                quizCtx.fill();
+                quizCtx.stroke();
+
+                function dot(sp, label, color, ox = 8, oy = -6) {
+                    quizCtx.beginPath();
+                    quizCtx.arc(sp.x, sp.y, 5, 0, Math.PI * 2);
+                    quizCtx.fillStyle = color;
+                    quizCtx.fill();
+                    quizCtx.lineWidth = 1.5;
+                    quizCtx.strokeStyle = '#090d16';
+                    quizCtx.stroke();
+                    quizCtx.font = 'bold 12px "Inter", sans-serif';
+                    quizCtx.fillStyle = color;
+                    quizCtx.fillText(label, sp.x + ox, sp.y + oy);
+                }
+
+                dot(sP, 'P', '#38bdf8', -16, 14);
+                dot(sQ, 'Q', '#38bdf8', 8, 14);
+                dot(sR, 'R', '#818cf8', 8, -8);
+                dot(sG, 'G', '#34d399', 9, -5);
+                dot(sI, 'I', '#fbbf24', -16, -5);
+                dot(sH, 'H', '#fb7185', 9, 12);
+                dot(sO, 'O', '#c084fc', -18, 12);
+
+                quizCtx.restore();
+            }
+
+            btnToggleQuiz.addEventListener('click', () => {
+                quizState.active = !quizState.active;
+                if (quizState.active) {
+                    state.playing = false;
+                    playIcon.textContent = '▶';
+                    playLabel.textContent = 'Animate t';
+                    explorerView.classList.add('hidden');
+                    quizView.classList.remove('hidden');
+                    quizView.classList.add('flex');
+                    btnToggleQuizLabel.textContent = 'Back to Explorer';
+                    if (!quizState.currentQuestion) {
+                        generateQuizQuestion();
+                    }
+                } else {
+                    quizView.classList.add('hidden');
+                    quizView.classList.remove('flex');
+                    explorerView.classList.remove('hidden');
+                    btnToggleQuizLabel.textContent = 'Quiz';
+                    if (state.view.autoFit) autoFitView();
+                    drawScene();
+                }
+            });
+
+            btnQuizConfirm.addEventListener('click', () => {
+                if (quizState.selectedIdx === null || quizState.confirmed) return;
+                quizState.confirmed = true;
+                const isRight = quizState.selectedIdx === quizState.currentQuestion.correctIdx;
+
+                if (isRight) {
+                    quizState.correct += 1;
+                    if (quizState.correct > 0 && quizState.correct % 5 === 0) {
+                        showMilestoneEncouragement(quizState.correct);
+                    } else {
+                        hideEncouragement();
+                    }
+                } else {
+                    quizState.incorrect += 1;
+                    showSupportiveEncouragement();
+                }
+
+                renderQuizQuestion();
+            });
+
+            btnQuizNext.addEventListener('click', () => {
+                hideEncouragement();
+                generateQuizQuestion();
+            });
+
+            btnQuizReset.addEventListener('click', () => {
+                quizState.correct = 0;
+                quizState.incorrect = 0;
+                quizState.questionNum = 0;
+                hideEncouragement();
+                generateQuizQuestion();
+            });
+
+            // Responsive Resize Handling
+            if (typeof ResizeObserver !== 'undefined') {
+                const ro = new ResizeObserver(() => {
+                    if (!quizState.active) {
+                        if (state.view.autoFit) autoFitView();
+                        drawScene();
+                    } else if (quizState.confirmed) {
+                        drawQuizScene();
+                    }
+                });
+                ro.observe(canvasContainer);
+                ro.observe(quizCanvasContainer);
+            }
+
+            window.addEventListener('resize', () => {
+                if (!quizState.active) {
+                    if (state.view.autoFit) autoFitView();
+                    drawScene();
+                } else if (quizState.confirmed) {
+                    drawQuizScene();
+                }
+            });
+
+            // Initial Boot
+            enforceNonDegenerate();
+            recomputeAll();
+        })();
+    </script>
+</body>
+</html>
